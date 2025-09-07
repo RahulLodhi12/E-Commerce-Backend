@@ -1,0 +1,17 @@
+package com.tcsKart.repository;
+
+import com.tcsKart.bean.Cart;
+import com.tcsKart.bean.Customer;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Optional;
+
+public interface CartRepo extends JpaRepository<Cart,Integer> {
+    Optional<Cart> findByCustomer(Customer customer);
+
+    Optional<Cart> findByCustomerCustomerEmail(String customerEmail);
+    
+    @Transactional
+    void deleteById(int cartId);
+}

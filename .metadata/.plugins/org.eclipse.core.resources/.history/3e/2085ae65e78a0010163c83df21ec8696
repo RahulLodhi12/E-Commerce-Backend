@@ -1,0 +1,93 @@
+package com.tcsKart.controller;
+
+import com.tcsKart.bean.Cart;
+import com.tcsKart.bean.CartProducts;
+import com.tcsKart.repository.CartProductsRepo;
+import com.tcsKart.repository.CartRepo;
+import com.tcsKart.bean.OrderHistory;
+import com.tcsKart.bean.OrderProducts;
+import com.tcsKart.bean.Orders;
+import com.tcsKart.repository.OrderHistoryRepo;
+import com.tcsKart.repository.OrderProductsRepo;
+import com.tcsKart.repository.OrderRepo;
+import com.tcsKart.bean.Product;
+import com.tcsKart.exception.CartNotFoundException;
+import com.tcsKart.exception.CartProductsNotFoundException;
+import com.tcsKart.exception.CustomerNotFoundException;
+import com.tcsKart.exception.ProductNotFoundException;
+import com.tcsKart.repository.ProductRepo;
+import com.tcsKart.service.CartService;
+import com.tcsKart.bean.Customer;
+import com.tcsKart.repository.CustomerRepo;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+@RequestMapping("/cart")
+public class CartController {
+
+//    @Autowired
+//    CustomerRepo customerRepo;
+//
+//    @Autowired
+//    ProductRepo productRepo;
+//
+//    @Autowired
+//    CartRepo cartRepo;
+//
+//    @Autowired
+//    CartProductsRepo cartProductsRepo;
+//
+//    @Autowired
+//    OrderRepo orderRepo;
+//
+//    @Autowired
+//    OrderProductsRepo orderProductsRepo;
+//
+//    @Autowired
+//    OrderHistoryRepo orderHistoryRepo;
+//
+//    @Autowired
+//    JavaMailSender javaMailSender;
+    
+    @Autowired
+    CartService cartService;
+
+    @PostMapping("/customer/{customerEmail}/{productId}") //Need to take the CustomerEmail From JWT Token -> refer the CustomerController.java under "UserService" package
+    public void addToCart(@PathVariable String customerEmail, @PathVariable Integer productId) throws CustomerNotFoundException, ProductNotFoundException{
+    	cartService.addToCart(customerEmail, productId);
+    }
+
+    @GetMapping("/customer/{customerEmail}/viewCart")
+    public List<CartProducts> viewCart(@PathVariable String customerEmail) throws CustomerNotFoundException, CartNotFoundException{
+    	return cartService.viewCart(customerEmail);
+    }
+
+    @DeleteMapping("/customer/{customerEmail}") //remove complete cart
+    public void deleteCart(@PathVariable String customerEmail) throws CustomerNotFoundException, CartNotFoundException{
+    	cartService.deleteCart(customerEmail);
+    }
+
+    @DeleteMapping("/customer/{customerEmail}/{productId}") //remove single product from cart
+    public void removeProductFromCart(@PathVariable String customerEmail, @PathVariable Integer productId) throws CustomerNotFoundException, CartNotFoundException, CartProductsNotFoundException{
+    	cartService.removeProductFromCart(customerEmail, productId);
+    }
+
+    @PutMapping("/customer/{customerEmail}/{productId}")
+    public void updateQuantity(@PathVariable String customerEmail, @PathVariable Integer productId) throws CustomerNotFoundException, CartNotFoundException, CartProductsNotFoundException{
+    	cartService.updateQuantity(customerEmail, productId);
+    }
+
+    @PostMapping("customer/{customerEmail}")
+    public void placeOrder(@PathVariable String customerEmail) throws CustomerNotFoundException, CartNotFoundException, CartProductsNotFoundException{
+    	cartService.placeOrder(customerEmail);
+    }
+
+
+}

@@ -1,0 +1,9 @@
+package com.tcsKart.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.tcsKart.bean.ProductImage;
+
+public interface ProductImageRepo extends JpaRepository<ProductImage, Integer> {
+
+}

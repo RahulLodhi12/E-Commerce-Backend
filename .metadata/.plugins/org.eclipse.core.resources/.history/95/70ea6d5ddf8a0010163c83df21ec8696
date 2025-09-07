@@ -1,0 +1,119 @@
+package com.tcsKart.controller;
+
+import com.tcsKart.bean.Product;
+import com.tcsKart.bean.ProductImage;
+import com.tcsKart.bean.Review;
+import com.tcsKart.repository.ProductRepo;
+import com.tcsKart.repository.ReviewRepo;
+import com.tcsKart.service.ProductService;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+
+import com.tcsKart.Exception.ImageFormatException;
+import com.tcsKart.Exception.ProductNotFoundException;
+import com.tcsKart.bean.Customer;
+import com.tcsKart.repository.CustomerRepo;
+import com.tcsKart.repository.ProductImageRepo;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+//@SecurityRequirement(name="bearerAuth")
+@RestController
+@RequestMapping("/product")
+public class ProductController {
+
+    @Autowired
+    ProductRepo productRepo;
+
+    @Autowired
+    ReviewRepo reviewRepo;
+
+    @Autowired
+    CustomerRepo customerRepo;
+    
+    @Autowired
+    ProductImageRepo productImageRepo;
+    
+    @Autowired
+    ProductService productService;
+
+    @GetMapping("/product")
+    public List<Product> getAllProducts(){
+        return productRepo.findAll();
+    }
+
+    @GetMapping("/product/name/{name}")
+    public List<Product> getProductByName(@PathVariable String name) throws ProductNotFoundException{
+    	return productService.getProductByName(name);
+    }
+
+    @GetMapping("/product/category/{category}")
+    public List<Product> getProductByCategory(@PathVariable String category) throws ProductNotFoundException{
+    	return productService.getProductByCategory(category);
+    }
+
+    @PostMapping("/admin/product")
+    public void addProduct(@RequestBody Product product, @RequestParam List<String> imgUrl) throws ImageFormatException{
+    	productService.addProduct(product,imgUrl);
+    }
+
+    @PutMapping("/admin/product/{productId}")
+    public void updateProductByPId(@PathVariable Integer productId, @RequestBody Product product, @RequestParam String imageUrl, @RequestParam Integer imgNum) throws ImageFormatException, ProductNotFoundException{
+    	productService.updateProductByPId(productId, product, imageUrl, imgNum);
+    }
+
+    @DeleteMapping("/admin/product/{pId}")
+    public void deleteProductByPId(@PathVariable Integer pId){
+        productRepo.deleteById(pId);
+    }
+
+    @PostMapping("/admin/product/{id}/image")
+	public void uploadProductImages(@PathVariable Integer id, @RequestParam String url) throws ImageFormatException {
+    	if(!(url.contains(".jpg") || url.contains(".png"))) {
+			System.out.println("Not uploaded..Only jpg and png format Allowed..");
+			throw new ImageFormatException("Only jpg and png format Allowed..");
+		}
+		Optional<Product> product = productRepo.findById(id);
+		if(product.isEmpty()) {
+			System.out.println("Not uploaded..1");
+			return;
+		}
+			
+		List<ProductImage> productImageList = productImageRepo.findByProductProductId(product.get().getProductId());
+		if(productImageList.isEmpty()) { //not present in ProductImage
+			ProductImage newProductImage = new ProductImage(); //new Object
+			newProductImage.setProduct(product.get());
+			newProductImage.setUrl(url);
+			
+			productImageRepo.save(newProductImage);
+		}
+		else {
+			ProductImage newProductImage = new ProductImage(); //new Object
+			newProductImage.setProduct(product.get());
+			newProductImage.setUrl(url);
+			
+			productImageList.add(newProductImage);
+			
+			productImageRepo.save(newProductImage);
+		}
+	}
+    
+    @PostMapping("/customer/review/{customerEmail}/{pId}")
+    public void addReview(@PathVariable String customerEmail, @PathVariable Integer pId, @RequestParam String text, @RequestParam Double rating){
+        Review review = new Review();
+        Optional<Customer> customer = customerRepo.findByCustomerEmail(customerEmail);
+        Optional<Product> product = productRepo.findById(pId);
+        System.out.println(product.get().getProductName());
+        System.out.println(customer.get().getCustomerEmail());
+        review.setCustomer(customer.get());
+        review.setProduct(product.get());
+        review.setReviewText(text);
+        review.setRating(rating);
+        reviewRepo.save(review);
+    }
+
+}

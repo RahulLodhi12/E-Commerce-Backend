@@ -1,0 +1,5 @@
+package com.tcsKart.bean;
+
+public class ProductImage {
+
+}
